@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuctionRealty — Bank Auction Property Broker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            inter: ['Inter', 'sans-serif'],
+            oswald: ['Oswald', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Inter', sans-serif; font-feature-settings: 'cv11', 'ss01'; }
+    ::selection { background-color: #E5E5E5; color: #171717; }
+    .glass-nav { background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .font-oswald { font-family: 'Oswald', sans-serif; }
+    .accordion-content { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 500ms ease-out; }
+    .accordion-content.open { grid-template-rows: 1fr; }
+    .accordion-content > div { overflow: hidden; }
+    .accordion-content .inner-content { opacity: 0; transition: opacity 500ms ease-out 100ms; padding: 0; }
+    .accordion-content.open .inner-content { opacity: 1; padding: 8px 0 16px; }
+    .toast { transform: translateY(100px); opacity: 0; transition: all 400ms ease-out; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .modal-overlay { opacity: 0; pointer-events: none; transition: opacity 300ms ease-out; }
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .modal-overlay .modal-body { transform: translateY(40px) scale(0.97); transition: transform 400ms ease-out; }
+    .modal-overlay.active .modal-body { transform: translateY(0) scale(1); }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-[#FAFAFA] text-neutral-900 antialiased">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast fixed bottom-6 right-6 z-[100] bg-neutral-900 text-neutral-50 px-6 py-4 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium">
+    <span class="iconify text-green-400" data-icon="lucide:check-circle" data-width="20"></span>
+    <span id="toastMsg">Action completed</span>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="glass-nav fixed top-0 left-0 right-0 z-50 h-20 flex items-center border-b border-neutral-200/50">
+    <div class="max-w-7xl mx-auto w-full px-6 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2">
+        <span class="iconify text-neutral-900" data-icon="lucide:landmark" data-width="28"></span>
+        <span class="font-oswald text-2xl font-600 tracking-tight uppercase">AuctionRealty</span>
+      </a>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#properties" class="text-sm font-medium text-neutral-500 hover:text-neutral-900 transition-colors duration-150">Properties</a>
+        <a href="#how-it-works" class="text-sm font-medium text-neutral-500 hover:text-neutral-900 transition-colors duration-150">How It Works</a>
+        <a href="#categories" class="text-sm font-medium text-neutral-500 hover:text-neutral-900 transition-colors duration-150">Categories</a>
+        <a href="#faq" class="text-sm font-medium text-neutral-500 hover:text-neutral-900 transition-colors duration-150">FAQ</a>
+        <a href="#contact" class="text-sm font-medium text-neutral-500 hover:text-neutral-900 transition-colors duration-150">Contact</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="openModal('loginModal')" class="hidden md:inline-flex text-sm font-medium text-neutral-500 hover:text-neutral-900 transition-colors duration-150 px-4 py-2">Sign In</button>
+        <button onclick="openModal('listModal')" class="bg-neutral-900 hover:bg-neutral-800 text-neutral-50 text-xs font-semibold tracking-widest uppercase px-5 py-3 rounded-full transition-colors duration-150 shadow-lg shadow-neutral-900/20">List Property</button>
+        <button id="mobileMenuBtn" class="md:hidden p-2 text-neutral-900">
+          <span class="iconify" data-icon="lucide:menu" data-width="24"></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" class="fixed inset-0 z-[60] bg-white translate-x-full transition-transform duration-300">
+    <div class="flex items-center justify-between px-6 h-20 border-b border-neutral-200">
+      <span class="font-oswald text-2xl font-600 tracking-tight uppercase">AuctionRealty</span>
+      <button id="mobileMenuClose" class="p-2"><span class="iconify" data-icon="lucide:x" data-width="24"></span></button>
+    </div>
+    <div class="flex flex-col p-6 gap-4">
+      <a href="#properties" class="text-lg font-medium py-3 border-b border-neutral-100" onclick="closeMobileMenu()">Properties</a>
+      <a href="#how-it-works" class="text-lg font-medium py-3 border-b border-neutral-100" onclick="closeMobileMenu()">How It Works</a>
+      <a href="#categories" class="text-lg font-medium py-3 border-b border-neutral-100" onclick="closeMobileMenu()">Categories</a>
+      <a href="#faq" class="text-lg font-medium py-3 border-b border-neutral-100" onclick="closeMobileMenu()">FAQ</a>
+      <a href="#contact" class="text-lg font-medium py-3 border-b border-neutral-100" onclick="closeMobileMenu()">Contact</a>
+      <button onclick="closeMobileMenu();openModal('loginModal')" class="mt-4 text-sm font-medium text-neutral-500 border border-neutral-200 rounded-full py-3">Sign In</button>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="pt-24 md:pt-32 lg:pt-36 pb-12 md:pb-20 px-6">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      <div class="lg:col-span-6 xl:col-span-5">
+        <div class="inline-flex items-center gap-2 bg-neutral-100 rounded-full px-4 py-1.5 mb-6">
+          <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+          <span class="text-xs font-semibold tracking-widest uppercase text-neutral-600">Live Auctions Now</span>
+        </div>
+        <h1 class="font-oswald font-500 text-[60px] md:text-[72px] lg:text-[88px] leading-[0.9] tracking-[-0.05em] uppercase mb-6">
+          Bank<br>Auction<br><span class="text-neutral-400">Properties</span>
+        </h1>
+        <p class="text-base md:text-lg font-light leading-relaxed text-neutral-600 max-w-md mb-8">
+          Access repossessed properties from leading banks at up to 40% below market value. Your trusted broker for verified auction listings across India.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="#properties" class="inline-flex items-center gap-2 bg-neutral-900 hover:bg-neutral-800 text-neutral-50 text-xs font-semibold tracking-widest uppercase px-7 py-4 rounded-full transition-colors duration-150 shadow-lg shadow-neutral-900/20">
+            Browse Properties
+            <span class="iconify" data-icon="lucide:arrow-right" data-width="16"></span>
+          </a>
+          <a href="#how-it-works" class="inline-flex items-center gap-2 bg-white hover:bg-neutral-100 text-neutral-900 text-xs font-semibold tracking-widest uppercase px-7 py-4 rounded-full border border-neutral-200 transition-colors duration-150">
+            How It Works
+          </a>
+        </div>
+        <div class="flex items-center gap-6 mt-10 pt-8 border-t border-neutral-200">
+          <div>
+            <div class="font-oswald text-4xl tracking-[-0.025em]">2,400+</div>
+            <div class="text-xs text-neutral-500 mt-1">Active Listings</div>
+          </div>
+          <div class="w-px h-12 bg-neutral-200"></div>
+          <div>
+            <div class="font-oswald text-4xl tracking-[-0.025em]">₹180Cr</div>
+            <div class="text-xs text-neutral-500 mt-1">Properties Sold</div>
+          </div>
+          <div class="w-px h-12 bg-neutral-200"></div>
+          <div>
+            <div class="font-oswald text-4xl tracking-[-0.025em]">15+</div>
+            <div class="text-xs text-neutral-500 mt-1">Bank Partners</div>
+          </div>
+        </div>
+      </div>
+      <div class="lg:col-span-6 xl:col-span-7 relative">
+        <div class="overflow-hidden rounded-[2rem]">
+          <img src="https://picsum.photos/seed/bank-auction-hero/800/600.jpg" alt="Bank Auction Property" class="w-full h-[400px] md:h-[560px] object-cover hover:scale-105 transition-transform duration-1000">
+        </div>
+        <!-- Floating Card -->
+        <div class="absolute -bottom-4 -left-4 md:bottom-8 md:-left-8 bg-white rounded-2xl shadow-xl p-5 border border-neutral-200/50 max-w-[240px]">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 bg-neutral-100 rounded-full flex items-center justify-center">
+              <span class="iconify text-neutral-900" data-icon="lucide:trending-down" data-width="20"></span>
+            </div>
+            <div>
+              <div class="text-xs text-neutral-500">Avg. Discount</div>
+              <div class="font-oswald text-2xl tracking-[-0.025em]">35-40%</div>
+            </div>
+          </div>
+          <div class="text-xs text-neutral-500 leading-relaxed">Below market rate compared to resale properties</div>
+        </div>
+        <!-- Second Floating Card -->
+        <div class="hidden md:block absolute top-6 -right-4 bg-white rounded-2xl shadow-xl p-4 border border-neutral-200/50">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="iconify text-green-500" data-icon="lucide:check-circle" data-width="16"></span>
+            <span class="text-xs font-semibold text-green-600">VERIFIED</span>
+          </div>
+          <div class="text-xs text-neutral-500">Bank-certified title</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trusted Banks Banner -->
+  <section class="py-8 border-y border-neutral-200 bg-white overflow-hidden">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex items-center gap-8 md:gap-14 overflow-x-auto no-scrollbar">
+        <span class="text-xs font-semibold tracking-widest uppercase text-neutral-400 whitespace-nowrap shrink-0">Partner Banks</span>
+        <span class="text-lg font-semibold text-neutral-300 whitespace-nowrap">SBI</span>
+        <span class="text-lg font-semibold text-neutral-300 whitespace-nowrap">HDFC</span>
+        <span class="text-lg font-semibold text-neutral-300 whitespace-nowrap">ICICI</span>
+        <span class="text-lg font-semibold text-neutral-300 whitespace-nowrap">PNB</span>
+        <span class="text-lg font-semibold text-neutral-300 whitespace-nowrap">Bank of Baroda</span>
+        <span class="text-lg font-semibold text-neutral-300 whitespace-nowrap">Canara Bank</span>
+        <span class="text-lg font-semibold text-neutral-300 whitespace-nowrap">Union Bank</span>
+        <span class="text-lg font-semibold text-neutral-300 whitespace-nowrap">Axis Bank</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Properties -->
+  <section id="properties" class="py-20 md:py-28 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
+        <div>
+          <span class="text-xs font-semibold tracking-widest uppercase text-neutral-400 mb-3 block">Featured Listings</span>
+          <h2 class="font-oswald text-[30px] md:text-[36px] font-500 tracking-[-0.025em] uppercase">Auction Properties</h2>
+        </div>
+        <!-- Filters -->
+        <div class="flex flex-wrap gap-2" id="filterBtns">
+          <button onclick="filterProperties('all')" class="filter-btn active text-xs font-semibold tracking-widest uppercase px-4 py-2 rounded-full border border-neutral-900 bg-neutral-900 text-neutral-50 transition-colors duration-150">All</button>
+          <button onclick="filterProperties('residential')" class="filter-btn text-xs font-semibold tracking-widest uppercase px-4 py-2 rounded-full border border-neutral-200 bg-white text-neutral-600 hover:border-neutral-900 transition-colors duration-150">Residential</button>
+          <button onclick="filterProperties('commercial')" class="filter-btn text-xs font-semibold tracking-widest uppercase px-4 py-2 rounded-full border border-neutral-200 bg-white text-neutral-600 hover:border-neutral-900 transition-colors duration-150">Commercial</button>
+          <button onclick="filterProperties('land')" class="filter-btn text-xs font-semibold tracking-widest uppercase px-4 py-2 rounded-full border border-neutral-200 bg-white text-neutral-600 hover:border-neutral-900 transition-colors duration-150">Land</button>
+          <button onclick="filterProperties('industrial')" class="filter-btn text-xs font-semibold tracking-widest uppercase px-4 py-2 rounded-full border border-neutral-200 bg-white text-neutral-600 hover:border-neutral-900 transition-colors duration-150">Industrial</button>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="flex flex-col md:flex-row gap-3 mb-10">
+        <div class="flex-1 relative">
+          <span class="iconify absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400" data-icon="lucide:search" data-width="18"></span>
+          <input id="searchInput" type="text" placeholder="Search by location, bank, or property ID..." class="w-full pl-11 pr-4 py-3.5 rounded-xl border border-neutral-200 bg-white text-sm focus:outline-none focus:border-neutral-400 transition-colors" oninput="searchProperties()">
+        </div>
+        <select id="bankFilter" class="px-4 py-3.5 rounded-xl border border-neutral-200 bg-white text-sm text-neutral-600 focus:outline-none focus:border-neutral-400" onchange="searchProperties()">
+          <option value="">All Banks</option>
+          <option value="SBI">SBI</option>
+          <option value="HDFC">HDFC</option>
+          <option value="ICICI">ICICI</option>
+          <option value="PNB">PNB</option>
+          <option value="Bank of Baroda">Bank of Baroda</option>
+        </select>
+        <select id="priceFilter" class="px-4 py-3.5 rounded-xl border border-neutral-200 bg-white text-sm text-neutral-600 focus:outline-none focus:border-neutral-400" onchange="searchProperties()">
+          <option value="">Any Price</option>
+          <option value="0-2500000">Under ₹25 Lakh</option>
+          <option value="2500000-5000000">₹25L - ₹50L</option>
+          <option value="5000000-10000000">₹50L - ₹1 Cr</option>
+          <option value="10000000-999999999">Above ₹1 Cr</option>
+        </select>
+      </div>
+
+      <!-- Property Grid -->
+      <div id="propertyGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Cards inserted by JS -->
+      </div>
+      <div id="noResults" class="hidden text-center py-20">
+        <span class="iconify text-neutral-300 mx-auto mb-4" data-icon="lucide:search-x" data-width="48"></span>
+        <p class="text-neutral-500 text-lg">No properties match your criteria</p>
+        <button onclick="resetFilters()" class="mt-4 text-sm font-medium text-neutral-900 underline underline-offset-4">Reset Filters</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Visual Break -->
+  <section class="relative h-64 md:h-[500px] overflow-hidden">
+    <img src="https://picsum.photos/seed/auction-cityscape/1600/600.jpg" alt="Cityscape" class="w-full h-full object-cover grayscale opacity-90">
+    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+    <div class="absolute bottom-0 left-0 right-0 p-8 md:p-16">
+      <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+        <div>
+          <h2 class="font-oswald text-[30px] md:text-[48px] font-500 tracking-[-0.025em] uppercase text-white leading-tight">Every Property<br>Bank Verified</h2>
+          <p class="text-neutral-300 text-sm md:text-base font-light mt-2 max-w-lg">All properties listed on our platform come with clear title documentation, verified by the originating bank's legal team.</p>
+        </div>
+        <a href="#contact" class="inline-flex items-center gap-2 bg-white hover:bg-neutral-100 text-neutral-900 text-xs font-semibold tracking-widest uppercase px-7 py-4 rounded-full transition-colors duration-150 shrink-0">
+          Get Free Consultation
+          <span class="iconify" data-icon="lucide:arrow-right" data-width="16"></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="how-it-works" class="py-20 md:py-28 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <span class="text-xs font-semibold tracking-widest uppercase text-neutral-400 mb-3 block">Process</span>
+        <h2 class="font-oswald text-[30px] md:text-[36px] font-500 tracking-[-0.025em] uppercase">How It Works</h2>
+        <p class="text-neutral-500 font-light mt-3 max-w-lg mx-auto">From discovery to possession — we guide you through every step of the bank auction process.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="group">
+          <div class="w-14 h-14 bg-neutral-100 rounded-2xl flex items-center justify-center mb-5 group-hover:bg-neutral-900 transition-colors duration-150">
+            <span class="iconify text-neutral-900 group-hover:text-white transition-colors duration-150" data-icon="lucide:search" data-width="24"></span>
+          </div>
+          <div class="text-xs font-semibold tracking-widest uppercase text-neutral-400 mb-2">Step 01</div>
+          <h3 class="text-lg font-medium tracking-[-0.025em] mb-2">Browse & Select</h3>
+          <p class="text-sm text-neutral-500 font-light leading-relaxed">Search through verified bank auction properties filtered by location, type, and budget.</p>
+        </div>
+        <div class="group">
+          <div class="w-14 h-14 bg-neutral-100 rounded-2xl flex items-center justify-center mb-5 group-hover:bg-neutral-900 transition-colors duration-150">
+            <span class="iconify text-neutral-900 group-hover:text-white transition-colors duration-150" data-icon="lucide:file-check" data-width="24"></span>
+          </div>
+          <div class="text-xs font-semibold tracking-widest uppercase text-neutral-400 mb-2">Step 02</div>
+          <h3 class="text-lg font-medium tracking-[-0.025em] mb-2">Due Diligence</h3>
+          <p class="text-sm text-neutral-500 font-light leading-relaxed">Our legal team verifies title, encumbrances, and property documents before you bid.</p>
+        </div>
+        <div class="group">
+          <div class="w-14 h-14 bg-neutral-100 rounded-2xl flex items-center justify-center mb-5 group-hover:bg-neutral-900 transition-colors duration-150">
+            <span class="iconify text-neutral-900 group-hover:text-white transition-colors duration-150" data-icon="lucide:gavel" data-width="24"></span>
+          </div>
+          <div class="text-xs font-semibold tracking-widest uppercase text-neutral-400 mb-2">Step 03</div>
+          <h3 class="text-lg font-medium tracking-[-0.025em] mb-2">Bid & Win</h3>
+          <p class="text-sm text-neutral-500 font-light leading-relaxed">We assist with EMD deposit, auction participation, and bidding strategy on your behalf.</p>
+        </div>
+        <div class="group">
+          <div class="w-14 h-14 bg-neutral-100 rounded-2xl flex items-center justify-center mb-5 group-hover:bg-neutral-900 transition-colors duration-150">
+            <span class="iconify text-neutral-900 group-hover:text-white transition-colors duration-150" data-icon="lucide:key-round" data-width="24"></span>
+          </div>
+          <div class="text-xs font-semibold tracking-widest uppercase text-neutral-400 mb-2">Step 04</div>
+          <h3 class="text-lg font-medium tracking-[-0.025em] mb-2">Get Possession</h3>
+          <p class="text-sm text-neutral-500 font-light leading-relaxed">Complete payment, get sale certificate, and take possession with our end-to-end support.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section id="categories" class="py-20 md:py-28 px-6 bg-white">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <span class="text-xs font-semibold tracking-widest uppercase text-neutral-400 mb-3 block">Property Types</span>
+        <h2 class="font-oswald text-[30px] md:text-[36px] font-500 tracking-[-0.025em] uppercase">Browse by Category</h2>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div onclick="filterAndScroll('residential')" class="group cursor-pointer relative overflow-hidden rounded-2xl aspect-[3/4]">
+          <img src="https://picsum.photos/seed/residential-apt/500/660.jpg" alt="Residential" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-6">
+            <h3 class="font-oswald text-2xl text-white uppercase tracking-[-0.025em]">Residential</h3>
+            <p class="text-neutral-300 text-sm font-light mt-1">Flats, Houses, Villas</p>
+            <div class="flex items-center gap-1 text-white text-xs font-semibold mt-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              View All <span class="iconify" data-icon="lucide:arrow-right" data-width="14"></span>
+            </div>
+          </div>
+        </div>
+        <div onclick="filterAndScroll('commercial')" class="group cursor-pointer relative overflow-hidden rounded-2xl aspect-[3/4]">
+          <img src="https://picsum.photos/seed/commercial-office/500/660.jpg" alt="Commercial" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-6">
+            <h3 class="font-oswald text-2xl text-white uppercase tracking-[-0.025em]">Commercial</h3>
+            <p class="text-neutral-300 text-sm font-light mt-1">Offices, Shops, Malls</p>
+            <div class="flex items-center gap-1 text-white text-xs font-semibold mt-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              View All <span class="iconify" data-icon="lucide:arrow-right" data-width="14"></span>
+            </div>
+          </div>
+        </div>
+        <div onclick="filterAndScroll('land')" class="group cursor-pointer relative overflow-hidden rounded-2xl aspect-[3/4]">
+          <img src="https://picsum.photos/seed/land-plot-auction/500/660.jpg" alt="Land" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-6">
+            <h3 class="font-oswald text-2xl text-white uppercase tracking-[-0.025em]">Land</h3>
+            <p class="text-neutral-300 text-sm font-light mt-1">Plots, Agricultural, NA</p>
+            <div class="flex items-center gap-1 text-white text-xs font-semibold mt-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              View All <span class="iconify" data-icon="lucide:arrow-right" data-width="14"></span>
+            </div>
+          </div>
+        </div>
+        <div onclick="filterAndScroll('industrial')" class="group cursor-pointer relative overflow-hidden rounded-2xl aspect-[3/4]">
+          <img src="https://picsum.photos/seed/industrial-warehouse/500/660.jpg" alt="Industrial" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-6">
+            <h3 class="font-oswald text-2xl text-white uppercase tracking-[-0.025em]">Industrial</h3>
+            <p class="text-neutral-300 text-sm font-light mt-1">Factories, Warehouses</p>
+            <div class="flex items-center gap-1 text-white text-xs font-semibold mt-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              View All <span class="iconify" data-icon="lucide:arrow-right" data-width="14"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Choose Us -->
+  <section class="py-20 md:py-28 px-6">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+      <div class="relative">
+        <div class="overflow-hidden rounded-[2rem]">
+          <img src="https://picsum.photos/seed/broker-meeting/700/500.jpg" alt="Our Team" class="w-full h-[400px] md:h-[500px] object-cover grayscale hover:scale-105 transition-transform duration-700">
+        </div>
+        <div class="absolute -bottom-4 -right-4 bg-neutral-900 text-white rounded-2xl p-6 max-w-[200px]">
+          <div class="font-oswald text-4xl tracking-[-0.025em]">98%</div>
+          <div class="text-xs text-neutral-400 mt-1">Client satisfaction rate</div>
+        </div>
+      </div>
+      <div>
+        <span class="text-xs font-semibold tracking-widest uppercase text-neutral-400 mb-3 block">Why Us</span>
+        <h2 class="font-oswald text-[30px] md:text-[36px] font-500 tracking-[-0.025em] uppercase mb-8">Your Trusted Auction<br>Broker Partner</h2>
+        <div class="space-y-6">
+          <div class="flex gap-4">
+            <div class="w-10 h-10 bg-neutral-100 rounded-xl flex items-center justify-center shrink-0 mt-0.5">
+              <span class="iconify" data-icon="lucide:shield-check" data-width="20"></span>
+            </div>
+            <div>
+              <h4 class="text-base font-medium tracking-[-0.025em] mb-1">Verified Listings Only</h4>
+              <p class="text-sm text-neutral-500 font-light leading-relaxed">Every property is cross-verified with bank records and physical inspection before listing.</p>
+            </div>
+          </div>
+          <div class="flex gap-4">
+            <div class="w-10 h-10 bg-neutral-100 rounded-xl flex items-center justify-center shrink-0 mt-0.5">
+              <span class="iconify" data-icon="lucide:scale" data-width="20"></span>
+            </div>
+            <div>
+              <h4 class="text-base font-medium tracking-[-0.025em] mb-1">Legal Assistance</h4>
+              <p class="text-sm text-neutral-500 font-light leading-relaxed">Free property title verification by experienced real estate lawyers included with every purchase.</p>
+            </div>
+          </div>
+          <div class="flex gap-4">
+            <div class="w-10 h-10 bg-neutral-100 rounded-xl flex items-center justify-center shrink-0 mt-0.5">
+              <span class="iconify" data-icon="lucide:banknote" data-width="20"></span>
+            </div>
+            <div>
+              <h4 class="text-base font-medium tracking-[-0.025em] mb-1">Loan Assistance</h4>
+              <p class="text-sm text-neutral-500 font-light leading-relaxed">We help arrange auction-property financing with competitive rates from our partner banks.</p>
+            </div>
+          </div>
+          <div class="flex gap-4">
+            <div class="w-10 h-10 bg-neutral-100 rounded-xl flex items-center justify-center shrink-0 mt-0.5">
+              <span class="iconify" data-icon="lucide:headphones" data-width="20"></span>
+            </div>
+            <div>
+              <h4 class="text-base font-medium tracking-[-0.025em] mb-1">Dedicated Support</h4>
+              <p class="text-sm text-neutral-500 font-light leading-relaxed">A personal auction advisor assigned to you from search to possession — no call centers.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="py-20 md:py-28 px-6 bg-neutral-900 text-white">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <span class="text-xs font-semibold tracking-widest uppercase text-neutral-500 mb-3 block">Testimonials</span>
+        <h2 class="font-oswald text-[30px] md:text-[36px] font-500 tracking-[-0.025em] uppercase">What Our Clients Say</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-neutral-800 rounded-2xl p-8 border border-neutral-700/50">
+          <div class="flex gap-1 mb-4">
+            <span class="iconify text-yellow-400" data-icon="lucide:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="lucide:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="lucide:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="lucide:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="lucide:star" data-width="16"></span>
+          </div>
+          <p class="text-sm text-neutral-300 font-light leading-relaxed mb-6">"Bought a 3BHK in Pune at ₹32L — market rate was ₹52L. AuctionRealty handled the entire auction process. Their legal team caught an issue I would have missed entirely."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-neutral-700 rounded-full flex items-center justify-center text-sm font-semibold">RK</div>
+            <div>
+              <div class="text-sm font-medium">Rajesh Kumar</div>
+              <div class="text-xs text-neutral-500">Purchased in Pune</div>
+            </div>
+          </div>
+        </div>
+        <div class="bg-neutral-800 rounded-2xl p-8 border border-neutral-700/50">
+          <div class="flex gap-1 mb-4">
+            <span class="iconify text-yellow-400" data-icon="lucide:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="lucide:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="lucide:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="lucide:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="lucide:star" data-width="16"></span>
+          </div>
+          <p class="text-sm text-neutral-300 font-light leading-relaxed mb-6">"As a first-time investor, I was nervous about bank auctions. The team explained everything patiently and helped me get a commercial space in Mumbai at 38% discount."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-neutral-700 rounded-full flex items-center justify-center text-sm font-semibold">PM</div>
+            <div>
+              <div class="text-sm font-medium">Priya Mehta</div>
+              <div class="text-xs text-neutral-500">Investor, Mumbai</div>
+            </div>
+          </div>
+        </div>
+        <div class="bg-neutral-800 rounded-2xl p-8 border border-neutral-700/50">
+          <div class="flex gap-1 mb-4">
+            <span class="iconify text-yellow-400" data-icon="lucide:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="lucide:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="lucide:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="lucide:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="lucide:star" data-width="16"></span>
+          </div>
+          <p class="text-sm text-neutral-300 font-light leading-relaxed mb-6">"I've purchased 4 properties through AuctionRealty over 2 years. Their database is accurate, response time is excellent, and the loan assistance saved me weeks of running around."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-neutral-700 rounded-full flex items-center justify-center text-sm font-semibold">AS</div>
+            <div>
+              <div class="text-sm font-medium">Amit Sharma</div>
+              <div class="text-xs text-neutral-500">Real Estate Dealer, Delhi</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="py-20 md:py-28 px-6">
+    <div class="max-w-3xl mx-auto">
+      <div class="text-center mb-16">
+        <span class="text-xs font-semibold tracking-widest uppercase text-neutral-400 mb-3 block">FAQ</span>
+        <h2 class="font-oswald text-[30px] md:text-[36px] font-500 tracking-[-0.025em] uppercase">Common Questions</h2>
+      </div>
+      <div class="space-y-0">
+        <div class="border-t border-neutral-200">
+          <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between py-5 text-left group">
+            <span class="text-base font-medium tracking-[-0.025em] pr-4">What is a bank auction property?</span>
+            <span class="iconify shrink-0 text-neutral-400 group-hover:text-neutral-900 transition-all duration-300" data-icon="lucide:plus" data-width="20" style="transition: transform 300ms"></span>
+          </button>
+          <div class="accordion-content">
+            <div>
+              <div class="inner-content text-sm text-neutral-500 font-light leading-relaxed">
+                When a borrower defaults on a bank loan, the bank can seize and auction the mortgaged property under SARFAESI Act. These properties are sold to recover the outstanding loan amount, often at prices significantly below market value since the bank's goal is recovery, not profit maximization.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="border-t border-neutral-200">
+          <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between py-5 text-left group">
+            <span class="text-base font-medium tracking-[-0.025em] pr-4">Is the title clear on auction properties?</span>
+            <span class="iconify shrink-0 text-neutral-400 group-hover:text-neutral-900 transition-all duration-300" data-icon="lucide:plus" data-width="20"></span>
+          </button>
+          <div class="accordion-content">
+            <div>
+              <div class="inner-content text-sm text-neutral-500 font-light leading-relaxed">
+                Yes. Once the bank sells the property through auction, the sale certificate issued by the bank clears all prior encumbrances. However, we still recommend (and provide) independent legal verification to check for any pending litigation or disputes for complete peace of mind.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="border-t border-neutral-200">
+          <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between py-5 text-left group">
+            <span class="text-base font-medium tracking-[-0.025em] pr-4">How much EMD (Earnest Money Deposit) is required?</span>
+            <span class="iconify shrink-0 text-neutral-400 group-hover:text-neutral-900 transition-all duration-300" data-icon="lucide:plus" data-width="20"></span>
+          </button>
+          <div class="accordion-content">
+            <div>
+              <div class="inner-content text-sm text-neutral-500 font-light leading-relaxed">
+                EMD is typically 10-15% of the reserve price set by the bank. This amount is refundable if you don't win the auction. If you win but back out, the EMD is forfeited. We assist with EMD preparation and ensure all documentation is in order before submission.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="border-t border-neutral-200">
+          <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between py-5 text-left group">
+            <span class="text-base font-medium tracking-[-0.025em] pr-4">Can I get a loan for an auction property?</span>
+            <span class="iconify shrink-0 text-neutral-400 group-hover:text-neutral-900 transition-all duration-300" data-icon="lucide:plus" data-width="20"></span>
+          </button>
+          <div class="accordion-content">
+            <div>
+              <div class="inner-content text-sm text-neutral-500 font-light leading-relaxed">
+                Absolutely. Many banks offer specific loan products for auction properties. The loan amount typically covers 60-75% of the auction price. We have partnerships with leading banks to help you get pre-approved financing before the auction, giving you a bidding advantage.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="border-t border-neutral-200">
+          <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between py-5 text-left group">
+            <span class="text-base font-medium tracking-[-0.025em] pr-4">What if the property has existing occupants?</span>
+            <span class="iconify shrink-0 text-neutral-400 group-hover:text-neutral-900 transition-all duration-300" data-icon="lucide:plus" data-width="20"></span>
+          </button>
+          <div class="accordion-content">
+            <div>
+              <div class="inner-content text-sm text-neutral-500 font-light leading-relaxed">
+                This is a common scenario. The bank's sale certificate gives you the legal right to take possession. We flag occupancy status clearly on every listing. For occupied properties, we coordinate with legal teams for peaceful possession, which may involve filing a possession application with the relevant authority.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="border-t border-b border-neutral-200">
+          <button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between py-5 text-left group">
+            <span class="text-base font-medium tracking-[-0.025em] pr-4">What are your broker fees?</span>
+            <span class="iconify shrink-0 text-neutral-400 group-hover:text-neutral-900 transition-all duration-300" data-icon="lucide:plus" data-width="20"></span>
+          </button>
+          <div class="accordion-content">
+            <div>
+              <div class="inner-content text-sm text-neutral-500 font-light leading-relaxed">
+                Our service fee is 1-2% of the final auction price (minimum ₹25,000). This includes property search, due diligence, auction participation assistance, legal documentation, and post-auction possession support. There are no hidden charges — everything is transparent upfront.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact / CTA -->
+  <section id="contact" class="py-20 md:py-28 px-6 bg-white">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
+      <div>
+        <span class="text-xs font-semibold tracking-widest uppercase text-neutral-400 mb-3 block">Get In Touch</span>
+        <h2 class="font-oswald text-[30px] md:text-[36px] font-500 tracking-[-0.025em] uppercase mb-4">Start Your<br>Auction Journey</h2>
+        <p class="text-neutral-500 font-light leading-relaxed mb-10 max-w-md">Whether you're a first-time buyer or seasoned investor, our team is ready to help you find the right bank auction property.</p>
+        <div class="space-y-6">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-neutral-100 rounded-xl flex items-center justify-center shrink-0">
+              <span class="iconify" data-icon="lucide:phone" data-width="20"></span>
+            </div>
+            <div>
+              <div class="text-xs text-neutral-400 mb-0.5">Call Us</div>
+              <div class="text-base font-medium">+91 98765 43210</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-neutral-100 rounded-xl flex items-center justify-center shrink-0">
+              <span class="iconify" data-icon="lucide:mail" data-width="20"></span>
+            </div>
+            <div>
+              <div class="text-xs text-neutral-400 mb-0.5">Email</div>
+              <div class="text-base font-medium">info@auctionrealty.in</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-neutral-100 rounded-xl flex items-center justify-center shrink-0">
+              <span class="iconify" data-icon="lucide:map-pin" data-width="20"></span>
+            </div>
+            <div>
+              <div class="text-xs text-neutral-400 mb-0.5">Office</div>
+              <div class="text-base font-medium">MG Road, Connaught Place, New Delhi - 110001</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <form id="contactForm" onsubmit="handleSubmit(event)" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label class="text-xs font-medium text-neutral-600 mb-1.5 block">Full Name *</label>
+              <input type="text" required class="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:border-neutral-400 transition-colors" placeholder="Rahul Verma">
+            </div>
+            <div>
+              <label class="text-xs font-medium text-neutral-600 mb-1.5 block">Phone *</label>
+              <input type="tel" required class="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:border-neutral-400 transition-colors" placeholder="+91 99999 88888">
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-medium text-neutral-600 mb-1.5 block">Email</label>
+            <input type="email" class="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:border-neutral-400 transition-colors" placeholder="rahul@example.com">
+          </div>
+          <div>
+            <label class="text-xs font-medium text-neutral-600 mb-1.5 block">Interested In</label>
+            <select class="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm text-neutral-600 focus:outline-none focus:border-neutral-400">
+              <option>Buying Auction Property</option>
+              <option>Selling via Bank Auction</option>
+              <option>Investment Advisory</option>
+              <option>Legal Assistance</option>
+              <option>Loan for Auction Property</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-medium text-neutral-600 mb-1.5 block">Budget Range</label>
+            <select class="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm text-neutral-600 focus:outline-none focus:border-neutral-400">
+              <option>Under ₹25 Lakh</option>
+              <option>₹25 Lakh - ₹50 Lakh</option>
+              <option>₹50 Lakh - ₹1 Crore</option>
+              <option>₹1 Crore - ₹5 Crore</option>
+              <option>Above ₹5 Crore</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-medium text-neutral-600 mb-1.5 block">Message</label>
+            <textarea rows="4" class="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:border-neutral-400 transition-colors resize-none" placeholder="Tell us about your requirements..."></textarea>
+          </div>
+          <button type="submit" class="w-full bg-neutral-900 hover:bg-neutral-800 text-neutral-50 text-xs font-semibold tracking-widest uppercase px-7 py-4 rounded-full transition-colors duration-150 shadow-lg shadow-neutral-900/20">
+            Submit Enquiry
+          </button>
+          <p class="text-xs text-neutral-400 text-center">We respond within 2 hours during business hours</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-neutral-900 text-white py-16 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+        <div>
+          <div class="flex items-center gap-2 mb-4">
+            <span class="iconify" data-icon="lucide:landmark" data-width="24"></span>
+            <span class="font-oswald text-xl font-600 tracking-tight uppercase">AuctionRealty</span>
+          </div>
+          <p class="text-sm text-neutral-400 font-light leading-relaxed mb-6">India's trusted broker for bank auction properties. Verified listings, legal support, and end-to-end assistance.</p>
+          <div class="flex gap-3">
+            <a href="#" class="w-10 h-10 bg-neutral-800 hover:bg-neutral-700 rounded-full flex items-center justify-center transition-colors">
+              <span class="iconify text-neutral-400" data-icon="lucide:linkedin" data-width="18"></span>
+            </a>
+            <a href="#" class="w-10 h-10 bg-neutral-800 hover:bg-neutral-700 rounded-full flex items-center justify-center transition-colors">
+              <span class="iconify text-neutral-400" data-icon="lucide:twitter" data-width="18"></span>
+            </a>
+            <a href="#" class="w-10 h-10 bg-neutral-800 hover:bg-neutral-700 rounded-full flex items-center justify-center transition-colors">
+              <span class="iconify text-neutral-400" data-icon="lucide:instagram" data-width="18"></span>
+            </a>
+            <a href="#" class="w-10 h-10 bg-neutral-800 hover:bg-neutral-700 rounded-full flex items-center justify-center transition-colors">
+              <span class="iconify text-neutral-400" data-icon="lucide:youtube" data-width="18"></span>
+            </a>
+          </div>
+        </div>
+        <div>
+          <h4 class="text-xs font-semibold tracking-widest uppercase text-neutral-500 mb-4">Quick Links</h4>
+          <div class="space-y-3">
+            <a href="#properties" class="block text-sm text-neutral-400 hover:text-white transition-colors">Browse Properties</a>
+            <a href="#how-it-works" class="block text-sm text-neutral-400 hover:text-white transition-colors">How It Works</a>
+            <a href="#categories" class="block text-sm text-neutral-400 hover:text-white transition-colors">Categories</a>
+            <a href="#faq" class="block text-sm text-neutral-400 hover:text-white transition-colors">FAQ</a>
+            <a href="#contact" class="block text-sm text-neutral-400 hover:text-white transition-colors">Contact Us</a>
+          </div>
+        </div>
+        <div>
+          <h4 class="text-xs font-semibold tracking-widest uppercase text-neutral-500 mb-4">Property Types</h4>
+          <div class="space-y-3">
+            <a href="#" class="block text-sm text-neutral-400 hover:text-white transition-colors">Residential Flats</a>
+            <a href="#" class="block text-sm text-neutral-400 hover:text-white transition-colors">Independent Houses</a>
+            <a href="#" class="block text-sm text-neutral-400 hover:text-white transition-colors">Commercial Spaces</a>
+            <a href="#" class="block text-sm text-neutral-400 hover:text-white transition-colors">Industrial Units</a>
+            <a href="#" class="block text-sm text-neutral-400 hover:text-white transition-colors">Land & Plots</a>
+          </div>
+        </div>
+        <div>
+          <h4 class="text-xs font-semibold tracking-widest uppercase text-neutral-500 mb-4">Newsletter</h4>
+          <p class="text-sm text-neutral-400 font-light mb-4">Get weekly auction alerts and market insights.</p>
+          <form onsubmit="handleNewsletter(event)" class="flex gap-2">
+            <input type="email" required placeholder="your@email.com" class="flex-1 px-4 py-3 rounded-xl bg-neutral-800 border border-neutral-700 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-500">
+            <button type="submit" class="bg-white text-neutral-900 px-4 py-3 rounded-xl text-xs font-semibold tracking-wider uppercase hover:bg-neutral-100 transition-colors">
+              <span class="iconify" data-icon="lucide:send" data-width="16"></span>
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="border-t border-neutral-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+        <p class="text-xs text-neutral-500">© 2025 AuctionRealty. All rights reserved.</p>
+        <div class="flex gap-6">
+          <a href="#" class="text-xs text-neutral-500 hover:text-neutral-300 transition-colors">Privacy Policy</a>
+          <a href="#" class="text-xs text-neutral-500 hover:text-neutral-300 transition-colors">Terms of Service</a>
+          <a href="#" class="text-xs text-neutral-500 hover:text-neutral-300 transition-colors">RERA Compliance</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Property Detail Modal -->
+  <div id="propertyModal" class="modal-overlay fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/50">
+    <div class="modal-body bg-white rounded-[2rem] max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="relative">
+        <img id="modalImage" src="" alt="" class="w-full h-64 md:h-80 object-cover rounded-t-[2rem]">
+        <button onclick="closeModal('propertyModal')" class="absolute top-4 right-4 w-10 h-10 bg-white/90 backdrop-blur rounded-full flex items-center justify-center hover:bg-white transition-colors">
+          <span class="iconify" data-icon="lucide:x" data-width="20"></span>
+        </button>
+        <div id="modalBadge" class="absolute top-4 left-4 text-xs font-semibold tracking-widest uppercase px-3 py-1.5 rounded-full"></div>
+      </div>
+      <div class="p-8">
+        <div class="flex items-start justify-between gap-4 mb-4">
+          <div>
+            <h3 id="modalTitle" class="text-xl font-medium tracking-[-0.025em] mb-1"></h3>
+            <p id="modalLocation" class="text-sm text-neutral-500 flex items-center gap-1">
+              <span class="iconify" data-icon="lucide:map-pin" data-width="14"></span>
+              <span></span>
+            </p>
+          </div>
+        </div>
+        <div class="flex items-end gap-3 mb-6">
+          <div>
+            <div class="text-xs text-neutral-400 mb-0.5">Reserve Price</div>
+            <div id="modalReserve" class="font-oswald text-3xl tracking-[-0.025em]"></div>
+          </div>
+          <div class="text-xs text-neutral-400 pb-1">|</div>
+          <div>
+            <div class="text-xs text-neutral-400 mb-0.5">Market Value</div>
+            <div id="modalMarket" class="font-oswald text-xl tracking-[-0.025em] text-neutral-400 line-through"></div>
+          </div>
+        </div>
+        <div id="modalDiscount" class="inline-flex items-center gap-1.5 bg-green-50 text-green-700 text-xs font-semibold px-3 py-1.5 rounded-full mb-6"></div>
+        <div class="grid grid-cols-3 gap-4 mb-6">
+          <div class="bg-neutral-50 rounded-xl p-3 text-center">
+            <div class="text-xs text-neutral-400 mb-1">Area</div>
+            <div id="modalArea" class="text-sm font-medium"></div>
+          </div>
+          <div class="bg-neutral-50 rounded-xl p-3 text-center">
+            <div class="text-xs text-neutral-400 mb-1">Bank</div>
+            <div id="modalBank" class="text-sm font-medium"></div>
+          </div>
+          <div class="bg-neutral-50 rounded-xl p-3 text-center">
+            <div class="text-xs text-neutral-400 mb-1">EMD</div>
+            <div id="modalEmd" class="text-sm font-medium"></div>
+          </div>
+        </div>
+        <div class="mb-6">
+          <div class="text-xs text-neutral-400 mb-1.5">Auction Date</div>
+          <div id="modalDate" class="text-sm font-medium flex items-center gap-2">
+            <span class="iconify text-neutral-400" data-icon="lucide:calendar" data-width="16"></span>
+            <span></span>
+          </div>
+        </div>
+        <div class="mb-8">
+          <div class="text-xs text-neutral-400 mb-1.5">Description</div>
+          <p id="modalDesc" class="text-sm text-neutral-600 font-light leading-relaxed"></p>
+        </div>
+        <div class="flex gap-3">
+          <button onclick="showToast('Enquiry sent! Our team will call you within 2 hours.');closeModal('propertyModal')" class="flex-1 bg-neutral-900 hover:bg-neutral-800 text-neutral-50 text-xs font-semibold tracking-widest uppercase px-6 py-4 rounded-full transition-colors duration-150 shadow-lg shadow-neutral-900/20">
+            Enquire Now
+          </button>
+          <button onclick="showToast('Property saved to your watchlist.')" class="px-4 py-4 rounded-full border border-neutral-200 hover:bg-neutral-50 transition-colors">
+            <span class="iconify text-neutral-600" data-icon="lucide:heart" data-width="18"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="modal-overlay fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/50">
+    <div class="modal-body bg-white rounded-[2rem] max-w-md w-full shadow-2xl p-8">
+      <div class="flex items-center justify-between mb-8">
+        <h3 class="text-xl font-medium tracking-[-0.025em]">Sign In</h3>
+        <button onclick="closeModal('loginModal')" class="w-10 h-10 bg-neutral-100 rounded-full flex items-center justify-center hover:bg-neutral-200 transition-colors">
+          <span class="iconify" data-icon="lucide:x" data-width="18"></span>
+        </button>
+      </div>
+      <form onsubmit="event.preventDefault();showToast('Login feature coming soon!');closeModal('loginModal')">
+        <div class="space-y-4 mb-6">
+          <div>
+            <label class="text-xs font-medium text-neutral-600 mb-1.5 block">Email or Phone</label>
+            <input type="text" required class="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:border-neutral-400" placeholder="rahul@example.com">
+          </div>
+          <div>
+            <label class="text-xs font-medium text-neutral-600 mb-1.5 block">Password</label>
+            <input type="password" required class="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:border-neutral-400" placeholder="••••••••">
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-neutral-900 hover:bg-neutral-800 text-neutral-50 text-xs font-semibold tracking-widest uppercase px-6 py-4 rounded-full transition-colors duration-150 shadow-lg shadow-neutral-900/20">Sign In</button>
+        <p class="text-xs text-neutral-400 text-center mt-4">Don't have an account? <a href="#" class="text-neutral-900 font-medium" onclick="event.preventDefault();closeModal('loginModal');showToast('Registration coming soon!')">Sign Up</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- List Property Modal -->
+  <div id="listModal" class="modal-overlay fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/50">
+    <div class="modal-body bg-white rounded-[2rem] max-w-md w-full shadow-2xl p-8">
+      <div class="flex items-center justify-between mb-8">
+        <h3 class="text-xl font-medium tracking-[-0.025em]">List Your Property</h3>
+        <button onclick="closeModal('listModal')" class="w-10 h-10 bg-neutral-100 rounded-full flex items-center justify-center hover:bg-neutral-200 transition-colors">
+          <span class="iconify" data-icon="lucide:x" data-width="18"></span>
+        </button>
+      </div>
+      <form onsubmit="event.preventDefault();showToast('Property listing request submitted! We will contact you shortly.');closeModal('listModal')">
+        <div class="space-y-4 mb-6">
+          <div>
+            <label class="text-xs font-medium text-neutral-600 mb-1.5 block">Your Name *</label>
+            <input type="text" required class="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:border-neutral-400" placeholder="Full Name">
+          </div>
+          <div>
+            <label class="text-xs font-medium text-neutral-600 mb-1.5 block">Phone *</label>
+            <input type="tel" required class="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:border-neutral-400" placeholder="+91 99999 88888">
+          </div>
+          <div>
+            <label class="text-xs font-medium text-neutral-600 mb-1.5 block">Property Type</label>
+            <select class="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm text-neutral-600 focus:outline-none focus:border-neutral-400">
+              <option>Residential</option>
+              <option>Commercial</option>
+              <option>Land</option>
+              <option>Industrial</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-medium text-neutral-600 mb-1.5 block">Property Location *</label>
+            <input type="text" required class="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:border-neutral-400" placeholder="City, Area">
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-neutral-900 hover:bg-neutral-800 text-neutral-50 text-xs font-semibold tracking-widest uppercase px-6 py-4 rounded-full transition-colors duration-150 shadow-lg shadow-neutral-900/20">Submit Request</button>
+        <p class="text-xs text-neutral-400 text-center mt-4">Our team will verify and list your property within 24 hours</p>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Property Data
+    const properties = [
+      {
+        id: 'SBI-MUM-2025-001',
+        title: '3BHK Flat in Andheri West',
+        location: 'Andheri West, Mumbai, Maharashtra',
+        type: 'residential',
+        bank: 'SBI',
+        reservePrice: 4200000,
+        marketValue: 6800000,
+        area: '1,250 sq.ft',
+        emd: '₹4.2 Lakh',
+        auctionDate: '28 Feb 2025',
+        status: 'upcoming',
+        image: 'https://picsum.photos/seed/flat-mumbai-1/600/400.jpg',
+        desc: 'Well-maintained 3BHK on 7th floor with lift, parking, and 24/7 security. East-facing with good ventilation. Close to metro station and schools. Property under SARFAESI Act - clear title guaranteed.'
+      },
+      {
+        id: 'HDFC-BLR-2025-012',
+        title: '2BHK Apartment in Whitefield',
+        location: 'Whitefield, Bangalore, Karnataka',
+        type: 'residential',
+        bank: 'HDFC',
+        reservePrice: 2800000,
+        marketValue: 4500000,
+        area: '980 sq.ft',
+        emd: '₹2.8 Lakh',
+        auctionDate: '15 Mar 2025',
+        status: 'upcoming',
+        image: 'https://picsum.photos/seed/apt-bangalore-2/600/400.jpg',
+        desc: 'Premium 2BHK in gated community with amenities including swimming pool, gym, and clubhouse. IT corridor proximity makes it ideal for rental income or self-use.'
+      },
+      {
+        id: 'ICICI-DEL-2025-007',
+        title: 'Commercial Office Space',
+        location: 'Connaught Place, New Delhi',
+        type: 'commercial',
+        bank: 'ICICI',
+        reservePrice: 15000000,
+        marketValue: 24000000,
+        area: '2,000 sq.ft',
+        emd: '₹15 Lakh',
+        auctionDate: '05 Mar 2025',
+        status: 'live',
+        image: 'https://picsum.photos/seed/office-delhi-3/600/400.jpg',
+        desc: 'Prime commercial space in Connaught Place inner circle. Currently tenanted with ₹1.2L monthly rental. Excellent for investment with immediate returns. Verified clear title.'
+      },
+      {
+        id: 'PNB-PUNE-2025-023',
+        title: 'NA Plot in Hinjewadi',
+        location: 'Hinjewadi Phase 2, Pune, Maharashtra',
+        type: 'land',
+        bank: 'PNB',
+        reservePrice: 1800000,
+        marketValue: 3200000,
+        area: '2,400 sq.ft',
+        emd: '₹1.8 Lakh',
+        auctionDate: '22 Mar 2025',
+        status: 'upcoming',
+        image: 'https://picsum.photos/seed/plot-pune-4/600/400.jpg',
+        desc: 'Non-Agricultural (NA) plot in IT hub Hinjewadi. Ideal for construction. All approach roads, water, and electricity available. Clear 7/12 extract and mutation records verified.'
+      },
+      {
+        id: 'SBI-CHE-2025-015',
+        title: 'Independent Villa in Anna Nagar',
+        location: 'Anna Nagar, Chennai, Tamil Nadu',
+        type: 'residential',
+        bank: 'SBI',
+        reservePrice: 7500000,
+        marketValue: 12000000,
+        area: '2,800 sq.ft',
+        emd: '₹7.5 Lakh',
+        auctionDate: '10 Mar 2025',
+        status: 'live',
+        image: 'https://picsum.photos/seed/villa-chennai-5/600/400.jpg',
+        desc: 'Spacious 4BHK independent villa with car parking, garden, and terrace. Well-maintained with modern fittings. Located in premium residential area near schools and hospitals.'
+      },
+      {
+        id: 'BOB-HYD-2025-009',
+        title: 'Warehouse in Kukatpally',
+        location: 'Kukatpally Industrial Area, Hyderabad',
+        type: 'industrial',
+        bank: 'Bank of Baroda',
+        reservePrice: 8500000,
+        marketValue: 13500000,
+        area: '5,500 sq.ft',
+        emd: '₹8.5 Lakh',
+        auctionDate: '18 Mar 2025',
+        status: 'upcoming',
+        image: 'https://picsum.photos/seed/warehouse-hyd-6/600/400.jpg',
+        desc: 'Industrial warehouse with loading dock, 30ft height clearance, and 3-phase power connection. Located in established industrial estate with good road connectivity to ORR.'
+      },
+      {
+        id: 'HDFC-JAI-2025-004',
+        title: 'Shop in Vaishali Nagar',
+        location: 'Vaishali Nagar, Jaipur, Rajasthan',
+        type: 'commercial',
+        bank: 'HDFC',
+        reservePrice: 3200000,
+        marketValue: 5200000,
+        area: '450 sq.ft',
+        emd: '₹3.2 Lakh',
+        auctionDate: '25 Mar 2025',
+        status: 'upcoming',
+        image: 'https://picsum.photos/seed/shop-jaipur-7/600/400.jpg',
+        desc: 'Ground floor shop on main road in high-footfall area of Vaishali Nagar. Suitable for retail, F&B, or office. Currently vacant and ready for immediate possession.'
+      },
+      {
+        id: 'ICICI-KOL-2025-018',
+        title: 'Agricultural Land in Baruipur',
+        location: 'Baruipur, South 24 Parganas, West Bengal',
+        type: 'land',
+        bank: 'ICICI',
+        reservePrice: 1200000,
+        marketValue: 2100000,
+        area: '3 Bigha (approx 1 acre)',
+        emd: '₹1.2 Lakh',
+        auctionDate: '02 Apr 2025',
+        status: 'upcoming',
+        image: 'https://picsum.photos/seed/land-kolkata-8/600/400.jpg',
+        desc: 'Fertile agricultural land with irrigation canal access. Road-facing with clear demarcation. Suitable for farming, fishery, or long-term land bank investment. Conversion potential exists.'
+      },
+      {
+        id: 'PNB-AHM-2025-031',
+        title: '2BHK in Satellite',
+        location: 'Satellite, Ahmedabad, Gujarat',
+        type: 'residential',
+        bank: 'PNB',
+        reservePrice: 2200000,
+        marketValue: 3800000,
+        area: '920 sq.ft',
+        emd: '₹2.2 Lakh',
+        auctionDate: '12 Mar 2025',
+        status: 'live',
+        image: 'https://picsum.photos/seed/flat-ahmedabad-9/600/400.jpg',
+        desc: 'Well-located 2BHK near SG Highway with access to malls, hospitals, and schools. Society with amenities. Currently vacant — ready for immediate possession after auction.'
+      }
+    ];
+
+    let currentFilter = 'all';
+
+    function formatPrice(num) {
+      if (num >= 10000000) return '₹' + (num / 10000000).toFixed(1) + ' Cr';
+      if (num >= 100000) return '₹' + (num / 100000).toFixed(1) + ' L';
+      return '₹' + num.toLocaleString('en-IN');
+    }
+
+    function renderProperties(list) {
+      const grid = document.getElementById('propertyGrid');
+      const noResults = document.getElementById('noResults');
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        noResults.classList.remove('hidden');
+        return;
+      }
+      noResults.classList.add('hidden');
+      grid.innerHTML = list.map(p => {
+        const discount = Math.round((1 - p.reservePrice / p.marketValue) * 100);
+        const statusColor = p.status === 'live' ? 'bg-green-500 text-white' : 'bg-neutral-100 text-neutral-600';
+        const statusText = p.status === 'live' ? 'LIVE' : 'UPCOMING';
+        return `
+          <div class="group bg-white rounded-2xl border border-neutral-200/50 overflow-hidden hover:shadow-lg transition-all duration-300 cursor-pointer" onclick="openPropertyModal('${p.id}')">
+            <div class="relative overflow-hidden">
+              <img src="${p.image}" alt="${p.title}" class="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-700">
+              <div class="absolute top-3 left-3 ${statusColor} text-[10px] font-semibold tracking-widest uppercase px-2.5 py-1 rounded-full">${statusText}</div>
+              <div class="absolute top-3 right-3 bg-white/90 backdrop-blur text-neutral-900 text-[10px] font-semibold tracking-wider px-2.5 py-1 rounded-full">${discount}% OFF</div>
+            </div>
+            <div class="p-5">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-[10px] font-semibold tracking-widest uppercase text-neutral-400 bg-neutral-100 px-2 py-0.5 rounded">${p.bank}</span>
+                <span class="text-[10px] text-neutral-400">${p.id}</span>
+              </div>
+              <h3 class="text-base font-medium tracking-[-0.025em] mb-1 group-hover:text-neutral-600 transition-colors">${p.title}</h3>
+              <p class="text-xs text-neutral-500 flex items-center gap-1 mb-4">
+                <span class="iconify" data-icon="lucide:map-pin" data-width="12"></span>
+                ${p.location}
+              </p>
+              <div class="flex items-end justify-between">
+                <div>
+                  <div class="text-[10px] text-neutral-400 mb-0.5">Reserve Price</div>
+                  <div class="font-oswald text-xl tracking-[-0.025em]">${formatPrice(p.reservePrice)}</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[10px] text-neutral-400 mb-0.5">Market</div>
+                  <div class="text-sm text-neutral-400 line-through">${formatPrice(p.marketValue)}</div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between mt-4 pt-4 border-t border-neutral-100">
+                <div class="flex items-center gap-1 text-xs text-neutral-500">
+                  <span class="iconify" data-icon="lucide:ruler" data-width="14"></span>
+                  ${p.area}
+                </div>
+                <div class="flex items-center gap-1 text-xs text-neutral-500">
+                  <span class="iconify" data-icon="lucide:calendar" data-width="14"></span>
+                  ${p.auctionDate}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getFilteredProperties() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const bank = document.getElementById('bankFilter').value;
+      const price = document.getElementById('priceFilter').value;
+      return properties.filter(p => {
+        if (currentFilter !== 'all' && p.type !== currentFilter) return false;
+        if (bank && p.bank !== bank) return false;
+        if (price) {
+          const [min, max] = price.split('-').map(Number);
+          if (p.reservePrice < min || p.reservePrice > max) return false;
+        }
+        if (search) {
+          const searchStr = `${p.title} ${p.location} ${p.id} ${p.bank} ${p.type}`.toLowerCase();
+          if (!searchStr.includes(search)) return false;
+        }
+        return true;
+      });
+    }
+
+    function filterProperties(type) {
+      currentFilter = type;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('active', 'bg-neutral-900', 'text-neutral-50', 'border-neutral-900');
+        btn.classList.add('bg-white', 'text-neutral-600', 'border-neutral-200');
+      });
+      event.target.classList.add('active', 'bg-neutral-900', 'text-neutral-50', 'border-neutral-900');
+      event.target.classList.remove('bg-white', 'text-neutral-600', 'border-neutral-200');
+      renderProperties(getFilteredProperties());
+    }
+
+    function filterAndScroll(type) {
+      currentFilter = type;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isActive = btn.textContent.trim().toLowerCase() === type;
+        btn.classList.toggle('active', isActive);
+        btn.classList.toggle('bg-neutral-900', isActive);
+        btn.classList.toggle('text-neutral-50', isActive);
+        btn.classList.toggle('border-neutral-900', isActive);
+        btn.classList.toggle('bg-white', !isActive);
+        btn.classList.toggle('text-neutral-600', !isActive);
+        btn.classList.toggle('border-neutral-200', !isActive);
+      });
+      renderProperties(getFilteredProperties());
+      document.getElementById('properties').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function searchProperties() {
+      renderProperties(getFilteredProperties());
+    }
+
+    function resetFilters() {
+      currentFilter = 'all';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('bankFilter').value = '';
+      document.getElementById('priceFilter').value = '';
+      document.querySelectorAll('.filter-btn').forEach((btn, i) => {
+        if (i === 0) {
+          btn.classList.add('active', 'bg-neutral-900', 'text-neutral-50', 'border-neutral-900');
+          btn.classList.remove('bg-white', 'text-neutral-600', 'border-neutral-200');
+        } else {
+          btn.classList.remove('active', 'bg-neutral-900', 'text-neutral-50', 'border-neutral-900');
+          btn.classList.add('bg-white', 'text-neutral-600', 'border-neutral-200');
+        }
+      });
+      renderProperties(properties);
+    }
+
+    function openPropertyModal(id) {
+      const p = properties.find(x => x.id === id);
+      if (!p) return;
+      const discount = Math.round((1 - p.reservePrice / p.marketValue) * 100);
+      document.getElementById('modalImage').src = p.image;
+      document.getElementById('modalImage').alt = p.title;
+      document.getElementById('modalBadge').textContent = p.status === 'live' ? '● LIVE AUCTION' : 'UPCOMING';
+      document.getElementById('modalBadge').className = `absolute top-4 left-4 text-xs font-semibold tracking-widest uppercase px-3 py-1.5 rounded-full ${p.status === 'live' ? 'bg-green-500 text-white' : 'bg-white/90 backdrop-blur text-neutral-900'}`;
+      document.getElementById('modalTitle').textContent = p.title;
+      document.getElementById('modalLocation').querySelector('span:last-child').textContent = p.location;
+      document.getElementById('modalReserve').textContent = formatPrice(p.reservePrice);
+      document.getElementById('modalMarket').textContent = formatPrice(p.marketValue);
+      document.getElementById('modalDiscount').innerHTML = `<span class="iconify" data-icon="lucide:trending-down" data-width="14"></span> ${discount}% Below Market Value`;
+      document.getElementById('modalArea').textContent = p.area;
+      document.getElementById('modalBank').textContent = p.bank;
+      document.getElementById('modalEmd').textContent = p.emd;
+      document.getElementById('modalDate').querySelector('span:last-child').textContent = p.auctionDate;
+      document.getElementById('modalDesc').textContent = p.desc;
+      openModal('propertyModal');
+    }
+
+    // Modals
+    function openModal(id) {
+      document.getElementById(id).classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    // Close modal on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(m => {
+      m.addEventListener('click', e => {
+        if (e.target === m) closeModal(m.id);
+      });
+    });
+
+    // Accordion
+    function toggleAccordion(btn) {
+      const content = btn.nextElementSibling;
+      const icon = btn.querySelector('.iconify');
+      const isOpen = content.classList.contains('open');
+
+      // Close all
+      document.querySelectorAll('.accordion-content').forEach(c => c.classList.remove('open'));
+      document.querySelectorAll('.accordion-content').forEach(c => {
+        const ic = c.previousElementSibling.querySelector('.iconify');
+        if (ic) { ic.setAttribute('data-icon', 'lucide:plus'); ic.style.transform = 'rotate(0deg)'; }
+      });
+
+      if (!isOpen) {
+        content.classList.add('open');
+        icon.setAttribute('data-icon', 'lucide:minus');
+        icon.style.transform = 'rotate(180deg)';
+      }
+    }
+
+    // Toast
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    // Form
+    function handleSubmit(e) {
+      e.preventDefault();
+      showToast('Enquiry submitted successfully! Our team will call you within 2 hours.');
+      e.target.reset();
+    }
+
+    function handleNewsletter(e) {
+      e.preventDefault();
+      showToast('Subscribed! Check your inbox for confirmation.');
+      e.target.reset();
+    }
+
+    // Mobile Menu
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('mobileMenu').style.transform = 'translateX(0)';
+      document.body.style.overflow = 'hidden';
+    });
+    document.getElementById('mobileMenuClose').addEventListener('click', closeMobileMenu);
+    function closeMobileMenu() {
+      document.getElementById('mobileMenu').style.transform = 'translateX(100%)';
+      document.body.style.overflow = '';
+    }
+
+    // Escape key closes modals
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.active').forEach(m => closeModal(m.id));
+        closeMobileMenu();
+      }
+    });
+
+    // Init
+    renderProperties(properties);
+  </script>
+</body>
+</html>
